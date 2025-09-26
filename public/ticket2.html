@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/css/bootstrap.min.css">
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.4.1/js/bootstrap.min.js"></script>
+    <title>Book Parking Ticket</title>
+    <style>
+        /*-------------------- Body --------------------*/
+        /* Custom style for navbar background color */
+    .navbar-inverse {
+      background-color: orange; /* Light orange color */
+      border-color: #FFA07A; /* Optional, to match the background */
+    }
+    .navbar-inverse .navbar-nav > li > a,
+    .navbar-inverse .navbar-brand {
+      color: #fff; /* Keep text color white for contrast */
+    }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(ellipse farthest-corner at center top, #ECECEC, #999);
+            font-family: 'Arial', sans-serif;
+            color: #363c44;
+        }
+
+        /*-------------------- Container --------------------*/
+        .container {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 5px 30px rgba(0, 0, 0, 0.2);
+    width: 600px;
+    padding: 20px;
+    text-align: center;
+    position: relative;
+    margin-left: auto; /* Push the container to the right */
+    margin-right: 0; /* Optional, explicitly set the right margin */
+}
+
+
+        h1 {
+            color: #36475f;
+            margin-bottom: 20px;
+        }
+
+        /*-------------------- Form Styles --------------------*/
+        form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="datetime-local"],
+        button {
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input[type="text"],
+        input[type="email"] {
+            font-size: 14px;
+        }
+
+        input[type="datetime-local"] {
+            font-size: 14px;
+        }
+
+        button {
+            background-color: #36475f;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+       
+        /*-------------------- Ticket Style --------------------*/
+        .ticket {
+    display: none; /* Initially hidden */
+    margin-top: 20px;
+    border: 1px dashed #36475f;
+    border-radius: 10px;
+    padding: 10px;
+    background-image: url('gimg.jpg');
+    background-size: cover; /* Ensures the image covers the container */
+    background-position: center; /* Centers the image */
+}
+body{
+    background-image: url('gimg2.jpg');
+    background-repeat: no-repeat;
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+       <h1>Digital Parking Token</h1>
+        <form id="ticket-form" method="POST" action="/send-ticket" onsubmit="return showTicket(event);">
+            <h4>Name: </h4><input type="text" name="name" placeholder="Your Name" required>
+            <h4>Vechile No: </h4><input type="text" name="vehicle" placeholder="Vehicle No" required>
+            <h4>Start Date</h4><input type="datetime-local" name="start" required>
+            <h4>End Date: </h4><input type="datetime-local" name="end" required>
+            <h4>Slot No: </h4><input type="text" name="slot" placeholder="Slot Number" required>
+            <h4>Email: </h4><input type="email" name="email" placeholder="Your Email" required>
+            <button type="submit">Book Ticket</button>
+        </form>
+
+        <div class="ticket" id="booking-details">
+            <h2>Your Ticket</h2>
+            <p id="ticket-info"></p>
+        </div>
+    </div>
+
+
+</body>
+</html>

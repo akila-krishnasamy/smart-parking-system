@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Parking Ticket System</title>
+    <style>
+        /*-------------------- Body --------------------*/
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            height: 100vh;
+            margin: 0;
+            background: radial-gradient(ellipse farthest-corner at center top, #ECECEC, #999);
+            color: #363c44;
+            font-size: 14px;
+            font-family: 'Roboto', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        /*-------------------- Container --------------------*/
+        .container {
+            width: 350px;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 5px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            text-transform: uppercase;
+            padding: 20px;
+            text-align: center;
+        }
+
+        /*-------------------- Form Styles --------------------*/
+        form {
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            display: block;
+            width: calc(100% - 22px);
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        input[type="submit"] {
+            background-color: #36475f;
+            color: #fff;
+            border: none;
+            cursor: pointer;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #2c394f;
+        }
+
+        /*-------------------- Ticket Styles --------------------*/
+        .ticket {
+            display: none; /* Initially hidden */
+            margin-top: 20px;
+        }
+
+        header {
+            background: linear-gradient(to bottom, #36475f, #2c394f);
+            padding: 12px 20px;
+            height: 53px;
+            color: #fff;
+            text-align: center;
+        }
+
+        .ticket-content {
+            margin-top: 10px;
+            border-top: 1px solid #99D298;
+            padding-top: 10px;
+        }
+
+        .info {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+        }
+
+        .info-item {
+            width: 45%;
+        }
+
+        .info-item strong {
+            display: block;
+            font-size: 15px;
+            color: #239422;
+        }
+
+        .info-item small {
+            font-size: 11px;
+            color: #97A1AD;
+        }
+
+        footer {
+            border-top: 1px solid #99D298;
+            padding: 10px;
+            position: relative;
+            text-align: center;
+        }
+
+        .qrcode {
+            position: absolute;
+            top: 10px;
+            right: 20px;
+            width: 80px;
+            height: 80px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <form id="ticket-form" method="POST" action="/send-ticket" onsubmit="return showTicket(event);">
+            <input type="text" id="name" name="name" placeholder="Name" required aria-label="Name">
+            <input type="text" id="vehicle" name="vehicle" placeholder="Vehicle Number" required aria-label="Vehicle Number">
+            <input type="email" id="email" name="email" placeholder="Email Address" required aria-label="Email">
+            <input type="date" id="start-date" name="startDate" required aria-label="Start Date">
+            <input type="time" id="start-time" name="startTime" required aria-label="Start Time">
+            <input type="date" id="end-date" name="endDate" required aria-label="End Date">
+            <input type="time" id="end-time" name="endTime" required aria-label="End Time">
+            <select id="slot" name="slot" required aria-label="Select Slot">
+                <option value="" disabled selected>Select Slot</option>
+                <option value="1">Slot 1</option>
+                <option value="2">Slot 2</option>
+                <option value="3">Slot 3</option>
+            </select>
+            <input type="submit" value="Book Ticket">
+        </form>
+
+        <div class="ticket" id="booking-details">
+            <header>
+                <div class="logo">Parking Ticket</div>
+            </header>
+
+            <div class="ticket-content">
+                <div class="info">
+                    <div class="info-item">
+                        <strong>Name:</strong>
+                        <small id="ticket-name"></small>
+                    </div>
+                    <div class="info-item">
+                        <strong>Vehicle:</strong>
+                        <small id="ticket-vehicle"></small>
+                    </div>
+                </div>
+                <div class="info">
+                    <div class="info-item">
+                        <strong>Email:</strong>
+                        <small id="ticket-email"></small>
+                    </div>
+                    <div class="info-item">
+                        <strong>Start Date & Time:</strong>
+                        <small id="ticket-start"></small>
+                    </div>
+                </div>
+                <div class="info">
+                    <div class="info-item">
+                        <strong>End Date & Time:</strong>
+                        <small id="ticket-end"></small>
+                    </div>
+                    <div class="info-item">
+                        <strong>Slot:</strong>
+                        <small id="ticket-slot"></small>
+                    </div>
+                </div>
+                <div class="info">
+                    <div class="info-item">
+                        <strong>Total Price:</strong>
+                        <small id="ticket-price"></small>
+                    </div>
+                </div>
+            </div>
+
+            <footer>
+                <div class="qrcode"></div>
+            </footer>
+        </div>
+    </div>
+
+    <script>
+        function showTicket(event) {
+            event.preventDefault(); // Prevent the default form submission
+
+            // Get values from the form
+            const name = document.getElementById('name').value;
+            const vehicle = document.getElementById('vehicle').value;
+            const email = document.getElementById('email').value;
+            const startDate = document.getElementById('start-date').value;
+            const startTime = document.getElementById('start-time').value;
+            const endDate = document.getElementById('end-date').value;
+            const endTime = document.getElementById('end-time').value;
+            const slot = document.getElementById('slot').value;
+
+            // Calculate total price (for demo, fixed price per slot)
+            const totalPrice = 10; // Change this as needed
+
+            // Display the ticket
+            document.getElementById('ticket-name').innerText = name;
+            document.getElementById('ticket-vehicle').innerText = vehicle;
+            document.getElementById('ticket-email').innerText = email;
+            document.getElementById('ticket-start').innerText = `${startDate} ${startTime}`;
+            document.getElementById('ticket-end').innerText = `${endDate} ${endTime}`;
+            document.getElementById('ticket-slot').innerText = `Slot ${slot}`;
+            document.getElementById('ticket-price').innerText = `$${totalPrice}`;
+
+            // Show the ticket
+            document.querySelector('.ticket').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
